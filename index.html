@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alcinei Pinheiro da Costa — Portfólio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0d1320;
+    --surface2: #111927;
+    --border: #1e2d45;
+    --accent: #00d4b8;
+    --accent2: #0088cc;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --gold: #c9a55a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,184,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,184,.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 4rem;
+    backdrop-filter: blur(20px);
+    background: rgba(8,12,20,.85);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'DM Mono', monospace; font-size: .85rem; color: var(--accent); letter-spacing: .15em; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { font-family: 'DM Mono', monospace; font-size: .78rem; color: var(--muted); text-decoration: none; letter-spacing: .1em; text-transform: uppercase; transition: color .3s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* PHOTO UPLOAD */
+  .photo-upload-wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+
+  .photo-circle {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 2px dashed var(--accent);
+    background: var(--surface);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; overflow: hidden; transition: all .3s; flex-shrink: 0;
+  }
+  .photo-circle:hover { border-color: var(--gold); box-shadow: 0 0 30px rgba(0,212,184,.15); }
+  .photo-circle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: none; }
+  .photo-circle.has-photo img { display: block; }
+  .photo-circle.has-photo .photo-placeholder { display: none; }
+  .photo-placeholder { display: flex; flex-direction: column; align-items: center; gap: .5rem; pointer-events: none; }
+  .photo-icon { font-size: 2.2rem; opacity: .5; }
+  .photo-hint { font-family: 'DM Mono', monospace; font-size: .62rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; text-align: center; padding: 0 1rem; line-height: 1.5; }
+  .photo-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5); border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; }
+  .photo-circle.has-photo:hover .photo-overlay { display: flex; }
+  .photo-label { font-family: 'DM Mono', monospace; font-size: .68rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; transition: color .3s; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent; }
+  .photo-label:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+  /* HERO */
+  #hero { min-height: 100vh; display: flex; align-items: center; padding: 8rem 4rem 4rem; position: relative; z-index: 1; }
+  .hero-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr 1fr; gap: 3.5rem; align-items: center; }
+  .hero-badge { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--accent); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 1.5rem; display: flex; align-items: center; gap: .7rem; }
+  .hero-badge::before { content: ''; width: 30px; height: 1px; background: var(--accent); }
+  .hero-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.8rem, 5vw, 4.5rem); font-weight: 300; line-height: 1.1; letter-spacing: -.01em; margin-bottom: 1rem; }
+  .hero-name span { color: var(--accent); font-weight: 600; }
+  .hero-title { font-family: 'DM Mono', monospace; font-size: .9rem; color: var(--gold); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 2rem; }
+  .hero-bio { font-size: 1rem; color: #94a3b8; line-height: 1.8; max-width: 480px; margin-bottom: 3rem; }
+  .hero-actions { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+  .btn { font-family: 'DM Mono', monospace; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; padding: .85rem 2rem; border-radius: 2px; transition: all .3s; display: inline-block; cursor: pointer; border: none; }
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-primary:hover { background: #00b8a0; transform: translateY(-2px); }
+  .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-outline:hover { background: rgba(0,212,184,.08); transform: translateY(-2px); }
+
+  .hero-stats { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 2.5rem; position: relative; overflow: hidden; }
+  .hero-stats::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .stats-title { font-family: 'DM Mono', monospace; font-size: .7rem; color: var(--muted); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 2rem; }
+  .stat-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+  .stat-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .stat-label { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--muted); }
+  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; color: var(--text); text-align: right; max-width: 200px; }
+  .stat-value.accent { color: var(--accent); font-size: 1.5rem; font-weight: 600; }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-family: 'DM Mono', monospace; font-size: .72rem; color: var(--accent); letter-spacing: .25em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: .7rem; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); max-width: 80px; }
+  .section-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 300; line-height: 1.2; margin-bottom: 3.5rem; }
+
+  /* SOBRE */
+  .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: start; }
+  .about-text p { color: #94a3b8; margin-bottom: 1.4rem; font-size: 1rem; line-height: 1.9; }
+  .about-values { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
+  .value-tag { font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; padding: .45rem 1rem; border: 1px solid var(--border); color: var(--muted); border-radius: 2px; transition: all .3s; }
+  .value-tag:hover { border-color: var(--accent); color: var(--accent); }
+  .differentials { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 2rem; }
+  .diff-title { font-family: 'DM Mono', monospace; font-size: .7rem; color: var(--accent); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 1.5rem; }
+  .diff-item { display: flex; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .diff-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .diff-icon { width: 24px; height: 24px; background: rgba(0,212,184,.1); border: 1px solid rgba(0,212,184,.3); border-radius: 2px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .75rem; }
+  .diff-text { font-size: .9rem; color: #94a3b8; line-height: 1.6; }
+
+  /* HABILIDADES */
+  #habilidades { background: var(--surface); padding: 6rem 0; max-width: none; }
+  #habilidades > .inner { max-width: 1100px; margin: 0 auto; padding: 0 4rem; }
+  .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .skill-group-title { font-family: 'DM Mono', monospace; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .skill-tag { font-size: .82rem; padding: .5rem 1.1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 2px; color: #cbd5e1; transition: all .3s; cursor: default; }
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,184,.04); }
+  .skill-tag.soft { border-color: rgba(201,165,90,.3); color: #a0885e; }
+  .skill-tag.soft:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,165,90,.05); }
+
+  /* PROJETOS */
+  .projects-list { display: flex; flex-direction: column; gap: 2rem; }
+  .project-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; padding: 2rem 2.5rem; transition: all .3s; }
+  .project-card:hover { background: var(--surface2); border-left-color: var(--gold); transform: translateX(4px); }
+  .project-header { display: grid; grid-template-columns: auto 1fr; gap: 2rem; margin-bottom: 0; }
+  .project-num { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; color: var(--border); line-height: 1; font-weight: 700; padding-top: .3rem; min-width: 2.5rem; transition: color .3s; }
+  .project-card:hover .project-num { color: var(--accent); }
+  .project-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; margin-bottom: .5rem; }
+  .project-context { font-family: 'DM Mono', monospace; font-size: .72rem; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .8rem; }
+  .project-desc { font-size: .92rem; color: #94a3b8; line-height: 1.7; margin-bottom: .8rem; }
+  .project-result { font-size: .85rem; color: var(--gold); padding: .6rem 1rem; background: rgba(201,165,90,.05); border-left: 2px solid var(--gold); border-radius: 0 2px 2px 0; }
+
+  /* PROJECT IMAGE UPLOAD */
+  .project-images-section { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+  .project-images-label { font-family: 'DM Mono', monospace; font-size: .68rem; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
+  .project-images-label em { color: var(--accent); font-style: normal; }
+  .images-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+
+  .img-slot {
+    aspect-ratio: 16/9;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 3px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; overflow: hidden; transition: all .3s;
+  }
+  .img-slot:hover { border-color: var(--accent); background: rgba(0,212,184,.03); }
+  .img-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .img-slot.has-img img { display: block; }
+  .img-slot.has-img .img-empty { display: none; }
+  .img-empty { display: flex; flex-direction: column; align-items: center; gap: .3rem; pointer-events: none; }
+  .img-empty-icon { font-size: 1.3rem; opacity: .25; }
+  .img-empty-text { font-family: 'DM Mono', monospace; font-size: .58rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+  .img-slot-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; gap: .5rem; }
+  .img-slot.has-img:hover .img-slot-overlay { display: flex; }
+  .img-action-btn { font-family: 'DM Mono', monospace; font-size: .62rem; letter-spacing: .07em; text-transform: uppercase; padding: .35rem .75rem; border-radius: 2px; border: 1px solid; cursor: pointer; background: transparent; transition: opacity .2s; }
+  .img-action-btn:hover { opacity: .75; }
+  .img-action-change { border-color: var(--accent); color: var(--accent); }
+  .img-action-remove { border-color: #e55; color: #e55; }
+
+  .add-more-slot {
+    aspect-ratio: 16/9;
+    background: transparent;
+    border: 1px dashed rgba(0,212,184,.2);
+    border-radius: 3px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: all .3s; color: var(--accent); opacity: .45;
+  }
+  .add-more-slot:hover { opacity: 1; border-color: var(--accent); background: rgba(0,212,184,.04); }
+  .add-more-slot .plus { font-size: 1.6rem; line-height: 1; }
+  .add-more-slot p { font-family: 'DM Mono', monospace; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; margin-top: .3rem; }
+
+  /* TRAJETÓRIA */
+  .timeline { display: flex; flex-direction: column; }
+  .timeline-item { display: grid; grid-template-columns: 180px 1fr; gap: 2rem; position: relative; padding-bottom: 3rem; }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-item::after { content: ''; position: absolute; left: 179px; top: 8px; bottom: 0; width: 1px; background: var(--border); }
+  .timeline-item:last-child::after { display: none; }
+  .timeline-date { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--muted); letter-spacing: .1em; text-align: right; padding-top: .15rem; }
+  .timeline-dot { position: absolute; left: 173px; top: 6px; width: 13px; height: 13px; background: var(--bg); border: 2px solid var(--accent); border-radius: 50%; z-index: 1; }
+  .timeline-content { padding-left: 1.5rem; }
+  .timeline-title { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; margin-bottom: .3rem; }
+  .timeline-org { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--accent); letter-spacing: .1em; margin-bottom: .7rem; }
+  .timeline-desc { font-size: .9rem; color: #94a3b8; line-height: 1.7; }
+
+  /* FORMAÇÃO */
+  .education-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .edu-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1.8rem; position: relative; overflow: hidden; transition: all .3s; }
+  .edu-card:hover { border-color: var(--accent); }
+  .edu-card::after { content: ''; position: absolute; bottom: 0; left: 0; height: 2px; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s; }
+  .edu-card:hover::after { width: 100%; }
+  .edu-level { font-family: 'DM Mono', monospace; font-size: .68rem; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; margin-bottom: .8rem; }
+  .edu-title { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600; margin-bottom: .4rem; line-height: 1.3; }
+  .edu-inst { font-size: .85rem; color: var(--gold); }
+  .edu-badge { display: inline-block; font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; padding: .25rem .7rem; background: rgba(0,212,184,.08); border: 1px solid rgba(0,212,184,.25); color: var(--accent); border-radius: 2px; margin-top: .8rem; }
+
+  /* CONTATO */
+  #contato { background: var(--surface); max-width: none; padding: 6rem 0; }
+  #contato > .inner { max-width: 1100px; margin: 0 auto; padding: 0 4rem; }
+  .contact-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: start; }
+  .contact-info p { font-size: 1rem; color: #94a3b8; line-height: 1.8; margin-bottom: 2.5rem; }
+  .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-link { display: flex; align-items: center; gap: 1.2rem; padding: 1.2rem 1.5rem; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; text-decoration: none; transition: all .3s; color: inherit; }
+  .contact-link:hover { border-color: var(--accent); transform: translateX(4px); }
+  .contact-link-icon { width: 38px; height: 38px; background: rgba(0,212,184,.08); border: 1px solid rgba(0,212,184,.2); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .contact-link-info { display: flex; flex-direction: column; }
+  .contact-link-label { font-family: 'DM Mono', monospace; font-size: .68rem; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; }
+  .contact-link-value { font-size: .88rem; color: var(--text); }
+  .quote-block { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; padding: 2.5rem; }
+  .quote-text { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-style: italic; color: var(--text); line-height: 1.6; margin-bottom: 1rem; }
+  .quote-author { font-family: 'DM Mono', monospace; font-size: .72rem; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; }
+
+  footer { text-align: center; padding: 2.5rem; border-top: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: .72rem; color: var(--muted); letter-spacing: .1em; position: relative; z-index: 1; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { opacity: 0; animation: fadeUp .8s ease forwards; }
+  .delay-1 { animation-delay: .15s; } .delay-2 { animation-delay: .3s; } .delay-3 { animation-delay: .45s; } .delay-4 { animation-delay: .6s; }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; } .nav-links { gap: 1.5rem; }
+    #hero { padding: 7rem 1.5rem 3rem; }
+    .hero-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .photo-circle { width: 130px; height: 130px; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid, .skills-grid, .contact-grid, .education-grid { grid-template-columns: 1fr; }
+    .images-grid { grid-template-columns: repeat(2, 1fr); }
+    #habilidades > .inner, #contato > .inner { padding: 0 1.5rem; }
+    .timeline-item { grid-template-columns: 1fr; }
+    .timeline-item::after, .timeline-dot { display: none; }
+    .timeline-content { padding-left: 0; }
+    .project-header { grid-template-columns: 1fr; gap: .5rem; }
+    .project-num { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">APC / Portfólio</div>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#habilidades">Habilidades</a></li>
+    <li><a href="#projetos">Projetos</a></li>
+    <li><a href="#trajetoria">Trajetória</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-inner">
+
+    <!-- FOTO DE PERFIL -->
+    <div class="photo-upload-wrap fade-up">
+      <div class="photo-circle" id="photoCircle" title="Clique para adicionar foto de perfil">
+        <img id="profileImg" src="" alt="Foto de Perfil">
+        <div class="photo-overlay">✏️</div>
+        <div class="photo-placeholder">
+          <div class="photo-icon">📷</div>
+          <div class="photo-hint">Clique para inserir foto de perfil</div>
+        </div>
+      </div>
+      <label class="photo-label" id="photoLabel">Inserir foto</label>
+      <input type="file" id="profileInput" accept="image/*" style="display:none">
+    </div>
+
+    <div>
+      <div class="hero-badge fade-up">Profissional de TI &amp; Educação Tecnológica</div>
+      <h1 class="hero-name fade-up delay-1">Alcinei<br>Pinheiro<br><span>da Costa</span></h1>
+      <div class="hero-title fade-up delay-2">Tecnologia · Segurança · Educação</div>
+      <p class="hero-bio fade-up delay-3">Bacharel em Sistemas de Informação com especializações em Educação Profissional, Segurança da Informação e pós-graduando em Redes e Computação Distribuída. Unindo conhecimento técnico, visão educacional e compromisso com a inovação.</p>
+      <div class="hero-actions fade-up delay-4">
+        <a href="#projetos" class="btn btn-primary">Ver Projetos</a>
+        <a href="#contato" class="btn btn-outline">Entrar em Contato</a>
+      </div>
+    </div>
+
+    <div class="hero-stats fade-up delay-2">
+      <div class="stats-title">// Resumo Profissional</div>
+      <div class="stat-row"><span class="stat-label">Formação</span><span class="stat-value">Sistemas de Informação</span></div>
+      <div class="stat-row"><span class="stat-label">Especializações</span><span class="stat-value accent">3+</span></div>
+      <div class="stat-row"><span class="stat-label">Área Principal</span><span class="stat-value">TI &amp; Segurança</span></div>
+      <div class="stat-row"><span class="stat-label">Projetos Acadêmicos</span><span class="stat-value accent">4</span></div>
+      <div class="stat-row"><span class="stat-label">Foco Atual</span><span class="stat-value">Redes &amp; Computação Distribuída</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="section-label">01 — Sobre Mim</div>
+  <h2 class="section-heading">Quem sou<br>e o que me move</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>Sou um profissional da área de Tecnologia da Informação com trajetória construída na união entre conhecimento técnico, educação e compromisso com resultados. Minha história é marcada pela busca constante por aprendizado e pela dedicação em aplicar a tecnologia como ferramenta de transformação.</p>
+      <p>Acredito que conhecimento só faz sentido quando é compartilhado e colocado em prática para gerar impacto real. Por isso, meus valores estão fundamentados na responsabilidade, ética, compromisso, colaboração e melhoria contínua.</p>
+      <p>O que me motiva é justamente a oportunidade de contribuir com soluções, ensinar, aprender e participar ativamente da evolução tecnológica dos ambientes em que atuo.</p>
+      <div class="about-values">
+        <span class="value-tag">Responsabilidade</span><span class="value-tag">Ética</span><span class="value-tag">Compromisso</span><span class="value-tag">Colaboração</span><span class="value-tag">Inovação</span><span class="value-tag">Melhoria Contínua</span>
+      </div>
+    </div>
+    <div class="differentials">
+      <div class="diff-title">// Diferenciais Pessoais</div>
+      <div class="diff-item"><div class="diff-icon">⚡</div><div class="diff-text">Capacidade de unir visão técnica e educacional de forma integrada e prática.</div></div>
+      <div class="diff-item"><div class="diff-icon">🎯</div><div class="diff-text">Facilidade em lidar com desafios complexos e encontrar soluções práticas e eficazes.</div></div>
+      <div class="diff-item"><div class="diff-icon">🔒</div><div class="diff-text">Especialização em Segurança da Informação aliada à experiência em infraestrutura de TI.</div></div>
+      <div class="diff-item"><div class="diff-icon">📡</div><div class="diff-text">Perfil proativo com senso de responsabilidade e dedicação contínua à qualidade.</div></div>
+      <div class="diff-item"><div class="diff-icon">🎓</div><div class="diff-text">Experiência em formação, orientação e docência em cursos técnicos de TI.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HABILIDADES -->
+<div id="habilidades">
+  <div class="inner">
+    <div class="section-label">02 — Habilidades</div>
+    <h2 class="section-heading">Competências<br>Técnicas &amp; Comportamentais</h2>
+    <div class="skills-grid">
+      <div>
+        <div class="skill-group-title">// Hard Skills — Técnicas</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Suporte Técnico</span><span class="skill-tag">Infraestrutura de TI</span><span class="skill-tag">Redes de Computadores</span><span class="skill-tag">Windows Admin</span><span class="skill-tag">Linux Admin</span><span class="skill-tag">Segurança da Informação</span><span class="skill-tag">Hardware &amp; Software</span><span class="skill-tag">Gestão de Ativos TI</span><span class="skill-tag">GLPI</span><span class="skill-tag">Virtualização</span><span class="skill-tag">IoT Security</span><span class="skill-tag">Docência Técnica</span><span class="skill-tag">Projetos de TI</span><span class="skill-tag">Manutenção Preventiva</span><span class="skill-tag">Documentação Técnica</span>
+        </div>
+      </div>
+      <div>
+        <div class="skill-group-title">// Soft Skills — Comportamentais</div>
+        <div class="skill-tags">
+          <span class="skill-tag soft">Comunicação Clara</span><span class="skill-tag soft">Proatividade</span><span class="skill-tag soft">Organização</span><span class="skill-tag soft">Trabalho em Equipe</span><span class="skill-tag soft">Adaptabilidade</span><span class="skill-tag soft">Liderança</span><span class="skill-tag soft">Pensamento Analítico</span><span class="skill-tag soft">Didática</span><span class="skill-tag soft">Gestão do Tempo</span><span class="skill-tag soft">Resiliência</span><span class="skill-tag soft">Visão Estratégica</span><span class="skill-tag soft">Aprendizado Contínuo</span><span class="skill-tag soft">Ética Profissional</span><span class="skill-tag soft">Foco em Resultados</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJETOS -->
+<section id="projetos">
+  <div class="section-label">03 — Projetos</div>
+  <h2 class="section-heading">Realizações e<br>Trabalhos Relevantes</h2>
+  <div class="projects-list">
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-num">01</div>
+        <div>
+          <div class="project-context">IFRO · Extensão · Pandemia</div>
+          <div class="project-name">Projetos de Extensão com Foco em Educação Remota</div>
+          <p class="project-desc">Atuação na aplicação e desenvolvimento de conteúdos orientativos para auxiliar professores na realização de atividades e aulas remotas durante o período pandêmico. Organização de materiais, orientações práticas e apoio ao uso de recursos tecnológicos educacionais.</p>
+          <div class="project-result">✦ Suporte ampliado aos docentes no uso de ferramentas digitais, favorecendo a continuidade das atividades educacionais.</div>
+        </div>
+      </div>
+      <div class="project-images-section">
+        <div class="project-images-label">🖼 Imagens &nbsp;<em>— clique num quadro ou arraste para adicionar</em></div>
+        <div class="images-grid" id="grid-1">
+          <div class="img-slot"><img src="" alt=""><div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div><div class="img-slot-overlay"><button class="img-action-btn img-action-change">Trocar</button><button class="img-action-btn img-action-remove">Remover</button></div></div>
+          <div class="img-slot"><img src="" alt=""><div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div><div class="img-slot-overlay"><button class="img-action-btn img-action-change">Trocar</button><button class="img-action-btn img-action-remove">Remover</button></div></div>
+          <div class="add-more-slot"><div class="plus">＋</div><p>Nova imagem</p></div>
+        </div>
+        <input type="file" accept="image/*" class="img-file-input" style="display:none">
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-num">02</div>
+        <div>
+          <div class="project-context">Publicação Científica · IoT · Segurança</div>
+          <div class="project-name">Artigo Científico — Segurança e Vulnerabilidades em Dispositivos IoT</div>
+          <p class="project-desc">Elaboração de artigo científico sobre Segurança da Informação e vulnerabilidades em dispositivos IoT (Internet das Coisas), abordando riscos, fragilidades e boas práticas de proteção em ambientes conectados.</p>
+          <div class="project-result">✦ Produção científica que aprofundou o conhecimento acadêmico e reforçou a atuação em pesquisa em segurança da informação.</div>
+        </div>
+      </div>
+      <div class="project-images-section">
+        <div class="project-images-label">🖼 Imagens &nbsp;<em>— clique num quadro ou arraste para adicionar</em></div>
+        <div class="images-grid" id="grid-2">
+          <div class="img-slot"><img src="" alt=""><div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div><div class="img-slot-overlay"><button class="img-action-btn img-action-change">Trocar</button><button class="img-action-btn img-action-remove">Remover</button></div></div>
+          <div class="img-slot"><img src="" alt=""><div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div><div class="img-slot-overlay"><button class="img-action-btn img-action-change">Trocar</button><button class="img-action-btn img-action-remove">Remover</button></div></div>
+          <div class="add-more-slot"><div class="plus">＋</div><p>Nova imagem</p></div>
+        </div>
+        <input type="file" accept="image/*" class="img-file-input" style="display:none">
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-num">03</div>
+        <div>
+          <div class="project-context">Educação Profissional e Tecnológica · EPT</div>
+          <div class="project-name">Projetos Voltados à Educação Profissional e Tecnológica</div>
+          <p class="project-desc">Elaboração de propostas focadas no fortalecimento da EPT, integrando inovação, formação técnica e melhoria de processos educacionais para ampliar as oportunidades de aprendizagem prática.</p>
+          <div class="project-result">✦ Ações educacionais mais alinhadas às demandas contemporâneas da formação profissional e ao uso estratégico da tecnologia.</div>
+        </div>
+      </div>
+      <div class="project-images-section">
+        <div class="project-images-label">🖼 Imagens &nbsp;<em>— clique num quadro ou arraste para adicionar</em></div>
+        <div class="images-grid" id="grid-3">
+          <div class="img-slot"><img src="" alt=""><div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div><div class="img-slot-overlay"><button class="img-action-btn img-action-change">Trocar</button><button class="img-action-btn img-action-remove">Remover</button></div></div>
+          <div class="img-slot"><img src="" alt=""><div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div><div class="img-slot-overlay"><button class="img-action-btn img-action-change">Trocar</button><button class="img-action-btn img-action-remove">Remover</button></div></div>
+          <div class="add-more-slot"><div class="plus">＋</div><p>Nova imagem</p></div>
+        </div>
+        <input type="file" accept="image/*" class="img-file-input" style="display:none">
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-num">04</div>
+        <div>
+          <div class="project-context">Inovação · Infraestrutura · Laboratórios</div>
+          <div class="project-name">Projeto de Inovação para Adequação de Laboratórios de Informática</div>
+          <p class="project-desc">Desenvolvimento de projeto voltado à modernização de laboratórios educacionais, contemplando atualização de equipamentos, melhoria de infraestrutura, suporte pedagógico e ampliação das condições para aulas práticas.</p>
+          <div class="project-result">✦ Ambientes de ensino fortalecidos com melhores condições para atividades práticas e formação profissional dos alunos.</div>
+        </div>
+      </div>
+      <div class="project-images-section">
+        <div class="project-images-label">🖼 Imagens &nbsp;<em>— clique num quadro ou arraste para adicionar</em></div>
+        <div class="images-grid" id="grid-4">
+          <div class="img-slot"><img src="" alt=""><div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div><div class="img-slot-overlay"><button class="img-action-btn img-action-change">Trocar</button><button class="img-action-btn img-action-remove">Remover</button></div></div>
+          <div class="img-slot"><img src="" alt=""><div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div><div class="img-slot-overlay"><button class="img-action-btn img-action-change">Trocar</button><button class="img-action-btn img-action-remove">Remover</button></div></div>
+          <div class="add-more-slot"><div class="plus">＋</div><p>Nova imagem</p></div>
+        </div>
+        <input type="file" accept="image/*" class="img-file-input" style="display:none">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TRAJETÓRIA -->
+<section id="trajetoria">
+  <div class="section-label">04 — Trajetória</div>
+  <h2 class="section-heading">Experiência &amp;<br>Formação</h2>
+  <div style="margin-bottom:3.5rem;">
+    <div class="skill-group-title" style="margin-bottom:2rem;">// Experiência Profissional</div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-date">Em curso</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-title">Profissional de TI — Suporte &amp; Infraestrutura</div>
+          <div class="timeline-org">Área Educacional e Institucional</div>
+          <div class="timeline-desc">Atuação em suporte técnico, manutenção de equipamentos, redes de computadores e administração de recursos tecnológicos. Desenvolvimento de atividades de ensino, orientação e elaboração de conteúdos técnicos voltados à Educação Profissional e Tecnológica.</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">Extensão</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-title">Participação em Projetos de Extensão e Inovação</div>
+          <div class="timeline-org">IFRO</div>
+          <div class="timeline-desc">Elaboração e desenvolvimento de projetos de extensão, inovação e adequação de ambientes laboratoriais. Iniciativas acadêmicas em Segurança da Informação, IoT e fortalecimento da infraestrutura educacional.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="skill-group-title" style="margin-bottom:2rem;">// Formação Acadêmica</div>
+  <div class="education-grid">
+    <div class="edu-card"><div class="edu-level">Pós-graduação · Em conclusão</div><div class="edu-title">Redes e Computação Distribuída</div><div class="edu-inst">IFMT — Instituto Federal de Mato Grosso</div><span class="edu-badge">Em andamento</span></div>
+    <div class="edu-card"><div class="edu-level">Especialização</div><div class="edu-title">Segurança da Informação</div><div class="edu-inst">Minas Faculdade</div><span class="edu-badge">Concluído</span></div>
+    <div class="edu-card"><div class="edu-level">Especialização</div><div class="edu-title">Educação Profissional e Tecnológica</div><div class="edu-inst">IFES — Instituto Federal do Espírito Santo</div><span class="edu-badge">Concluído</span></div>
+    <div class="edu-card"><div class="edu-level">Graduação</div><div class="edu-title">Bacharelado em Sistemas de Informação</div><div class="edu-inst">UNIRON</div><span class="edu-badge">Concluído</span></div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<div id="contato">
+  <div class="inner">
+    <div class="section-label">05 — Contato</div>
+    <h2 class="section-heading">Vamos nos<br>Conectar</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p>Estou disponível para novas oportunidades, projetos colaborativos e parcerias na área de Tecnologia da Informação, Segurança da Informação e Educação Profissional e Tecnológica. Entre em contato!</p>
+        <div class="contact-links">
+          <a href="mailto:alcinei.pinheiro@gmail.com" class="contact-link"><div class="contact-link-icon">✉</div><div class="contact-link-info"><span class="contact-link-label">Email</span><span class="contact-link-value">alcinei.pinheiro@gmail.com</span></div></a>
+          <a href="https://www.linkedin.com/in/alcinei-pinheiro-376b53b4/" target="_blank" class="contact-link"><div class="contact-link-icon">in</div><div class="contact-link-info"><span class="contact-link-label">LinkedIn</span><span class="contact-link-value">alcinei-pinheiro-376b53b4</span></div></a>
+          <a href="https://github.com/iaprojects-apc" target="_blank" class="contact-link"><div class="contact-link-icon">&lt;/&gt;</div><div class="contact-link-info"><span class="contact-link-label">GitHub</span><span class="contact-link-value">github.com/iaprojects-apc</span></div></a>
+        </div>
+      </div>
+      <div class="quote-block">
+        <div class="quote-text">"Conhecimento só faz sentido quando é compartilhado e colocado em prática para gerar impacto real."</div>
+        <div class="quote-author">— Alcinei Pinheiro da Costa</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><p>© 2025 Alcinei Pinheiro da Costa &nbsp;·&nbsp; Todos os direitos reservados</p></footer>
+
+<script>
+// ═══════════════════════════════════════════════
+//  FOTO DE PERFIL
+// ═══════════════════════════════════════════════
+const photoCircle  = document.getElementById('photoCircle');
+const profileImg   = document.getElementById('profileImg');
+const profileInput = document.getElementById('profileInput');
+const photoLabel   = document.getElementById('photoLabel');
+
+function applyPhoto(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    profileImg.src = e.target.result;
+    photoCircle.classList.add('has-photo');
+    photoLabel.textContent = 'Trocar foto';
+  };
+  reader.readAsDataURL(file);
+}
+
+photoCircle.addEventListener('click', () => profileInput.click());
+photoLabel.addEventListener('click',  () => profileInput.click());
+profileInput.addEventListener('change', e => { applyPhoto(e.target.files[0]); profileInput.value = ''; });
+
+// Drag & drop na foto
+photoCircle.addEventListener('dragover',  e => { e.preventDefault(); photoCircle.style.borderStyle = 'solid'; });
+photoCircle.addEventListener('dragleave', () => { photoCircle.style.borderStyle = ''; });
+photoCircle.addEventListener('drop', e => {
+  e.preventDefault(); photoCircle.style.borderStyle = '';
+  applyPhoto(e.dataTransfer.files[0]);
+});
+
+// ═══════════════════════════════════════════════
+//  IMAGENS DE PROJETOS — motor genérico
+// ═══════════════════════════════════════════════
+let pendingSlot = null;
+
+// ── Inicializa os slots existentes no HTML ──
+function initSlot(slot) {
+  const card  = slot.closest('.project-card');
+  const input = card.querySelector('.img-file-input');
+
+  // Clique em slot vazio → abre seletor
+  slot.addEventListener('click', e => {
+    if (e.target.closest('.img-slot-overlay')) return;
+    if (slot.classList.contains('has-img')) return;
+    pendingSlot = slot;
+    input.click();
+  });
+
+  // Drag & drop direto no slot
+  slot.addEventListener('dragover',  e => { e.preventDefault(); slot.style.borderColor = 'var(--accent)'; });
+  slot.addEventListener('dragleave', () => { slot.style.borderColor = ''; });
+  slot.addEventListener('drop', e => {
+    e.preventDefault(); slot.style.borderColor = '';
+    loadIntoSlot(slot, e.dataTransfer.files[0]);
+  });
+
+  // Botão Trocar
+  slot.querySelector('.img-action-change').addEventListener('click', e => {
+    e.stopPropagation();
+    pendingSlot = slot;
+    input.click();
+  });
+
+  // Botão Remover
+  slot.querySelector('.img-action-remove').addEventListener('click', e => {
+    e.stopPropagation();
+    slot.querySelector('img').src = '';
+    slot.classList.remove('has-img');
+  });
+}
+
+function loadIntoSlot(slot, file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    slot.querySelector('img').src = e.target.result;
+    slot.classList.add('has-img');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Botão "Nova imagem" — cria novo slot ──
+function initAddMore(btn) {
+  btn.addEventListener('click', () => {
+    const grid  = btn.closest('.images-grid');
+    const card  = btn.closest('.project-card');
+    const input = card.querySelector('.img-file-input');
+
+    const slot = document.createElement('div');
+    slot.className = 'img-slot';
+    slot.innerHTML = `
+      <img src="" alt="">
+      <div class="img-empty"><div class="img-empty-icon">＋</div><div class="img-empty-text">Adicionar imagem</div></div>
+      <div class="img-slot-overlay">
+        <button class="img-action-btn img-action-change">Trocar</button>
+        <button class="img-action-btn img-action-remove">Remover</button>
+      </div>`;
+    grid.insertBefore(slot, btn);
+    initSlot(slot);
+
+    pendingSlot = slot;
+    input.click();
+  });
+}
+
+// ── File input → slot pendente ──
+document.querySelectorAll('.img-file-input').forEach(input => {
+  input.addEventListener('change', () => {
+    if (pendingSlot) {
+      loadIntoSlot(pendingSlot, input.files[0]);
+      pendingSlot = null;
+    }
+    input.value = '';
+  });
+});
+
+// ── Inicializa tudo que já existe na página ──
+document.querySelectorAll('.img-slot').forEach(initSlot);
+document.querySelectorAll('.add-more-slot').forEach(initAddMore);
+
+// ═══════════════════════════════════════════════
+//  ANIMAÇÕES DE SCROLL
+// ═══════════════════════════════════════════════
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.project-card, .edu-card, .timeline-item, .diff-item').forEach(el => {
+  el.style.cssText += 'opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease;';
+  io.observe(el);
+});
+</script>
+</body>
+</html>
